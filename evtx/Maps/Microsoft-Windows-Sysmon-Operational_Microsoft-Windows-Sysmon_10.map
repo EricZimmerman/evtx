@@ -34,7 +34,7 @@ Maps:
     Values:
       -
         Name: SourceProcessGUID
-        Value: "/Event/EventData/Data[@Name=\"SourceProcessGuid\"]"
+        Value: "/Event/EventData/Data[@Name=\"SourceProcessGUID\"]"
       -
         Name: SourceProcessID
         Value: "/Event/EventData/Data[@Name=\"SourceProcessId\"]"
@@ -52,7 +52,7 @@ Maps:
     Values:
       -
         Name: TargetProcessGUID
-        Value: "/Event/EventData/Data[@Name=\"TargetProcessGuid\"]"
+        Value: "/Event/EventData/Data[@Name=\"TargetProcessGUID\"]"
       -
         Name: TargetProcessID
         Value: "/Event/EventData/Data[@Name=\"TargetProcessId\"]"
