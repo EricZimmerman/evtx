@@ -45,7 +45,7 @@ Maps:
     Values:
       -
         Name: DeviceInstanceID
-        Value: "/Event/EventData/Data[@Name=\"DeviceInstanceID\"]"
+        Value: "/Event/EventData/Data[@Name=\"DeviceInstanceId\" or @Name=\"DeviceInstanceID\"]"
   -
     Property: ExecutableInfo
     PropertyValue: "%DriverName%"
