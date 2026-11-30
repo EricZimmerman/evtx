@@ -10,24 +10,24 @@ Maps:
     Values:
       -
         Name: domain
-        Value: "/Event/UserData/LogFileCleared/SubjectDomainName"
+        Value: "/Event/EventData/Data[@Name=\"SubjectDomainName\"]"
       -
         Name: user
-        Value: "/Event/UserData/LogFileCleared/SubjectUserName"
+        Value: "/Event/EventData/Data[@Name=\"SubjectUserName\"]"
   -
     Property: PayloadData1
     PropertyValue: "SID: (%SubjectUserSid%)"
     Values:
       -
         Name: SubjectUserSid
-        Value: "/Event/UserData/LogFileCleared/SubjectUserSid"
+        Value: "/Event/EventData/Data[@Name=\"SubjectUserSid\"]"
   -
     Property: PayloadData2
     PropertyValue: "KerberosPolicyChange: (%KerberosPolicyChange%)"
     Values:
       -
         Name: KerberosPolicyChange
-        Value: "/Event/UserData/LogFileCleared/KerberosPolicyChange"
+        Value: "/Event/EventData/Data[@Name=\"KerberosPolicyChange\"]"
 
 # Documentation:
 # https://docs.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4713
