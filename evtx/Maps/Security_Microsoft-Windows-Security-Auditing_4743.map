@@ -29,7 +29,7 @@ Maps:
         Value: "/Event/EventData/Data[@Name=\"TargetUserName\"]"
       -
         Name: sid
-        Value: "/Event/EventData/Data[@Name=\"TargetUserSid\"]"
+        Value: "/Event/EventData/Data[@Name=\"TargetSid\"]"
   -
     Property: PayloadData2
     PropertyValue: "SubjectLogonId: %SubjectLogonId%"
