@@ -122,6 +122,8 @@ public class BinXmlTests
             ("UInt64", V.U64(ulong.MaxValue), "18446744073709551615"),
             ("Real64", V.Of(0x0C, BitConverter.GetBytes(1.5)), "1.5"),
             ("Bool", V.Of(0x0D, BitConverter.GetBytes(1)), "True"),
+            ("BoolByteFalse", V.Of(0x0D, new byte[] { 0 }), "False"),
+            ("BoolByteTrue", V.Of(0x0D, new byte[] { 1 }), "True"),
             ("Binary", V.Of(0x0E, new byte[] { 0xDE, 0xAD }), "DE-AD"),
             ("Guid", V.Of(0x0F, guid.ToByteArray()), "01234567-89ab-cdef-0123-456789abcdef"),
             ("SizeT", V.Of(0x10, BitConverter.GetBytes(0x1000UL)), "0x1000"),
@@ -149,6 +151,24 @@ public class BinXmlTests
         {
             data[name].Should().Be(expected, name);
         }
+    }
+
+    [TestCase(0, "False")]
+    [TestCase(1, "True")]
+    [TestCase(0x100, "True")]
+    [TestCase(0x10000, "True")]
+    [TestCase(0x1000000, "True")]
+    public void ScalarBooleanUsesTheWholeFourByteValue(int value, string expected)
+    {
+        var b = new EvtxBuilder();
+        b.Chunk().Record(1, When, r => r.FragmentHeader().TemplateInstance(
+            EventTemplate(Data("IsBackgroundProcessing", 8, 0x0D)), 0,
+            SystemValues(1, 1, V.Of(0x0D, BitConverter.GetBytes(value)))));
+
+        var record = Parse(b.Build()).Single();
+        record.ConvertPayloadToXml().Should().Contain($"<Data Name=\"IsBackgroundProcessing\">{expected}</Data>");
+        var json = Newtonsoft.Json.Linq.JObject.Parse(record.PayloadAsJson());
+        ((string)json["EventData"]["Data"]["#text"]).Should().Be(expected);
     }
 
     private static byte[] SystemTime(int year, int month, int day, int hour, int minute, int second, int ms)
