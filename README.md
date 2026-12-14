@@ -7,7 +7,7 @@ processed too. Results are exported to CSV, JSON and XML.
 
 | | |
 |---|---|
-| **Version** | 2026.11.0 |
+| **Version** | 2026.12.0 |
 | **Download** | [.NET 10](https://download.ericzimmermanstools.com/net/EvtxECmd.zip) (recommended) &middot; [.NET Framework 4.7.2](https://download.ericzimmermanstools.com/EvtxECmd.zip) |
 | **All tools** | [ericzimmerman.github.io](https://ericzimmerman.github.io) or [Get-ZimmermanTools](https://download.ericzimmermanstools.com/Get-ZimmermanTools.zip), which downloads them all and keeps them current |
 | **Changes** | [ChangeLog](https://ericzimmerman.github.io/changelog/) |
@@ -111,6 +111,12 @@ the event is.
 |---|---|
 | `0` | Success. Damaged event logs, damaged records and files that aren't event logs are reported but are not a failure |
 | `1` | The tool failed: invalid arguments, a missing `-f` or `-d` path, output that can't be written, or event logs or folders it can't open or read. Folders under `-d` that can't be read are reported (`Unable to read folder <path>: <reason>`) and the rest is still processed |
+
+## What's new in 2026.12
+
+- Boolean values are read as the 4 bytes they are, as Windows does. Only the first byte was checked, so a value stored
+  as `00 00 01 00` was shown as False instead of True (seen in `IsBackgroundProcessing` of GroupPolicy event 5126;
+  #281, PR #282 by jsibitoye)
 
 ## What's new in 2026.11
 
