@@ -56,6 +56,11 @@ internal static class ValueFormatter
             case ValueType.Real64Type:
                 return n < 8 ? Hex(b, o, n) : BitConverter.ToDouble(b, o).ToString(CultureInfo.InvariantCulture);
             case ValueType.BoolType:
+                if (n == 4)
+                {
+                    return (BitConverter.ToInt32(b, o) != 0).ToString();
+                }
+
                 return n < 1 ? string.Empty : (b[o] != 0).ToString();
             case ValueType.BinaryType:
                 return Hex(b, o, n);
