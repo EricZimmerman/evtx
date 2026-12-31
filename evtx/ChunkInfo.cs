@@ -20,14 +20,15 @@ public class ChunkInfo
     private const uint RecordSignature = 0x00002A2A;
     private const int RecordHeaderSize = 0x18;
 
-    public ChunkInfo(byte[] chunkBytes, long absoluteOffset, int chunkNumber) : this(chunkBytes, absoluteOffset, chunkNumber, false, false, false)
+    public ChunkInfo(byte[] chunkBytes, long absoluteOffset, int chunkNumber) : this(chunkBytes, absoluteOffset, chunkNumber, false, false, false, chunkBytes.Length)
     {
     }
 
     /// <param name="prepareJson">Build each record's payload JSON now (chunks are parsed in parallel)</param>
     /// <param name="prepareXml">Write each record's XML now</param>
     /// <param name="recover">Also look for records in the slack after the last record and in chunks whose header was reset (cleared logs): <see cref="RecoveredRecords" /></param>
-    internal ChunkInfo(byte[] chunkBytes, long absoluteOffset, int chunkNumber, bool prepareJson, bool prepareXml, bool recover)
+    /// <param name="available">How many of the bytes are from the file: less than all in the last chunk of a truncated file (the rest is zeros)</param>
+    internal ChunkInfo(byte[] chunkBytes, long absoluteOffset, int chunkNumber, bool prepareJson, bool prepareXml, bool recover, int available)
     {
         ChunkBytes = chunkBytes;
         AbsoluteOffset = absoluteOffset;
@@ -116,6 +117,18 @@ public class ChunkInfo
             try
             {
                 var record = new EventRecord(this, parser, renderer, position, (int)size);
+
+                if (position + (long)size > available)
+                {
+                    //the file ends inside this record (#284)
+                    AddError(recordNumber, $"Record at offset 0x{absoluteOffset + position:X} is cut off by the end of the file");
+                    if (record.TimeCreated.Year < 1900)
+                    {
+                        //its System values are not all there: a row would have a wrong time (1601 to 1829: the high bytes are missing) and maybe event ID 0
+                        break;
+                    }
+                }
+
                 if (prepareJson)
                 {
                     record.PayloadAsJson();

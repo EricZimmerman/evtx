@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Runtime.ExceptionServices;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Xml.XPath;
 using FluentValidation.Results;
@@ -116,6 +117,12 @@ public class EventLog
     public long LastChunkNumber { get; }
 
     public ushort ChunkCount { get; }
+
+    /// <summary>
+    ///     Chunks <see cref="GetEventRecords" /> left out because their signature is damaged. Unused (all zero) chunks
+    ///     don't count
+    /// </summary>
+    public int DamagedChunks { get; private set; }
 
     public int Crc { get; }
     public int CalculatedCrc { get; }
@@ -340,6 +347,8 @@ public class EventLog
     {
         EventIdMetrics = new Dictionary<long, int>();
         RecoveredCount = RecoveredDuplicatesOfLive = RecoveredDuplicates = RecoveryFailures = 0;
+        DamagedChunks = 0;
+        var damagedChunks = 0;
 
         //--rr: recovered records come after the live ones, so copies of live records can be dropped
         var live = RecoverRecords ? new HashSet<(ulong, int)>() : null;
@@ -353,7 +362,7 @@ public class EventLog
 
         while (done == false)
         {
-            var buffers = new List<(byte[] Bytes, long Offset, int Number)>(batchSize);
+            var buffers = new List<(byte[] Bytes, long Offset, int Number, int Available)>(batchSize);
             while (buffers.Count < batchSize)
             {
                 var chunkBuffer = new byte[ChunkInfo.ChunkSize];
@@ -364,7 +373,7 @@ public class EventLog
                     break;
                 }
 
-                buffers.Add((chunkBuffer, chunkOffset, chunkNumber));
+                buffers.Add((chunkBuffer, chunkOffset, chunkNumber, bytesRead));
                 chunkOffset += bytesRead;
                 chunkNumber += 1;
 
@@ -379,23 +388,30 @@ public class EventLog
             var chunks = new ChunkInfo[buffers.Count];
             Parallel.For(0, buffers.Count, i =>
             {
-                var (bytes, offset, number) = buffers[i];
+                var (bytes, offset, number, available) = buffers[i];
                 if (BitConverter.ToInt64(bytes, 0) != ChunkSignature)
                 {
                     Log.Verbose("Skipping chunk at 0x{ChunkOffset:X} as it does not have correct signature", offset);
+                    if (Array.Exists(bytes, b => b != 0))
+                    {
+                        Interlocked.Increment(ref damagedChunks);
+                    }
+
                     return;
                 }
 
                 Log.Debug("Processing chunk at offset 0x{ChunkOffset:X}", offset);
                 try
                 {
-                    chunks[i] = new ChunkInfo(bytes, offset, number, PreparePayloadJson, PrepareXml, RecoverRecords);
+                    chunks[i] = new ChunkInfo(bytes, offset, number, PreparePayloadJson, PrepareXml, RecoverRecords, available);
                 }
                 catch (Exception e)
                 {
                     Log.Error("Chunk at 0x{ChunkOffset:X} could not be read: {Message}", offset, e.Message);
                 }
             });
+
+            DamagedChunks = damagedChunks;
 
             foreach (var ci in chunks)
             {
