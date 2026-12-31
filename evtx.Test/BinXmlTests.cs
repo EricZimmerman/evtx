@@ -531,4 +531,51 @@ public class BinXmlTests
             }
         }
     }
+
+    private static byte[] ThreeChunks()
+    {
+        var b = new EvtxBuilder();
+        for (var n = 1; n <= 3; n++)
+        {
+            var number = (ulong)n;
+            b.Chunk().Record(n, When, r => r.FragmentHeader().TemplateInstance(EventTemplate(Data("A", 8, 0x01)), 0, SystemValues(7, number, V.Str("text"))));
+        }
+
+        return b.Build();
+    }
+
+    [Test]
+    public void AChunkWithADamagedSignatureIsCounted()
+    {
+        var file = ThreeChunks();
+        file[0x11000] = 0;
+        Parse(file, out var log).Should().HaveCount(2);
+        log.DamagedChunks.Should().Be(1);
+        log.ErrorRecords.Should().BeEmpty();
+
+        //an unused chunk is all zeros
+        file = ThreeChunks();
+        Array.Clear(file, 0x11000, 0x10000);
+        Parse(file, out log).Should().HaveCount(2);
+        log.DamagedChunks.Should().Be(0);
+    }
+
+    [Test]
+    public void ARecordCutOffByTheEndOfTheFileIsReported()
+    {
+        var file = ThreeChunks();
+        var record = 0x21000 + 0x200;
+        var size = BitConverter.ToInt32(file, record + 4);
+
+        for (var length = 0x18; length < size; length++)
+        {
+            var records = Parse(file.Take(record + length).ToArray(), out var log);
+            records.Should().OnlyContain(r => r.EventId == 7 && r.TimeCreated.Year == 2024, $"{length} of {size} bytes are there");
+            log.ErrorRecords.Keys.Should().Equal(3L);
+        }
+
+        Parse(file.Take(record + size).ToArray(), out var whole).Should().HaveCount(3);
+        whole.ErrorRecords.Should().BeEmpty();
+    }
+
 }

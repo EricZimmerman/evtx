@@ -1391,6 +1391,11 @@ namespace EvtxECmd;
 
                 Log.Information("Records included: {SeenRecords:N0} Errors: {ErrorRecordsCount:N0} Events dropped: {DroppedEvents:N0}",seenRecords,evt.ErrorRecords.Count,_droppedEvents);
 
+                if (evt.DamagedChunks > 0)
+                {
+                    Log.Warning("Chunks skipped because their signature is damaged: {DamagedChunks:N0}. Their records are not included (--trace shows the offsets)",evt.DamagedChunks);
+                }
+
                 if (_recoverRecords)
                 {
                     Log.Information("Recovered records (--rr): {Recovered:N0}, included above (Recovered column). Left out: {Live:N0} the same as a live record (record number, time and content), {Copies:N0} copies of another recovered record. {Failed:N0} possible records in slack could not be read",
