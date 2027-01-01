@@ -4,10 +4,19 @@ updates:
     directory: /
     schedule:
       interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
   - package-ecosystem: nuget
     directory: /
     schedule:
       interval: monthly
+    groups:
+      # one PR a month; DevExpress on its own, its upgrades wait for HexEditorControl
+      devexpress:
+        patterns: ["DevExpress*"]
+      nuget:
+        patterns: ["*"]
     ignore:
       # FluentAssertions 8.x requires a commercial license; stay on 7.x
       - dependency-name: FluentAssertions
