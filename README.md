@@ -7,7 +7,7 @@ processed too. Results are exported to CSV, JSON and XML.
 
 | | |
 |---|---|
-| **Version** | 2026.12.1 |
+| **Version** | 2027.1.1 |
 | **Download** | [.NET 10](https://download.ericzimmermanstools.com/net/EvtxECmd.zip) (recommended) &middot; [.NET Framework 4.7.2](https://download.ericzimmermanstools.com/EvtxECmd.zip) |
 | **All tools** | [ericzimmerman.github.io](https://ericzimmerman.github.io) or [Get-ZimmermanTools](https://download.ericzimmermanstools.com/Get-ZimmermanTools.zip), which downloads them all and keeps them current |
 | **Changes** | [ChangeLog](https://ericzimmerman.github.io/changelog/) |
@@ -112,10 +112,14 @@ the event is.
 | `0` | Success. Damaged event logs, damaged records and files that aren't event logs are reported but are not a failure |
 | `1` | The tool failed: invalid arguments, a missing `-f` or `-d` path, output that can't be written, or event logs or folders it can't open or read. Folders under `-d` that can't be read are reported (`Unable to read folder <path>: <reason>`) and the rest is still processed |
 
+## What's new in 2027.1
+
+- The summary warns when chunks were skipped because their signature is damaged (only `--trace` showed it), and
+  a last record that is cut off by the end of the file is reported, without a row of event ID 0 and a 1601 date (#284).
+- Updated libraries (YamlDotNet 18.1.2 fixes CVE-2026-142212).
+
 ## What's new in 2026.12
 
-- 2026.12.1: the summary warns when chunks were skipped because their signature is damaged (only `--trace` showed it), and
-  a last record that is cut off by the end of the file is reported, without a row of event ID 0 and a 1601 date (#284).
 - Boolean values are read as the 4 bytes they are, as Windows does. Only the first byte was checked, so a value stored
   as `00 00 01 00` was shown as False instead of True (seen in `IsBackgroundProcessing` of GroupPolicy event 5126;
   #281, PR #282 by jsibitoye)
