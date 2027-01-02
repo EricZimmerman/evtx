@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Linq;
 using FluentAssertions;
+using FluentAssertions.Execution;
 using NUnit.Framework;
 
 namespace evtx.Test;
@@ -117,6 +118,33 @@ public class SampleTests
         first.RenderingInfo.Should().StartWith("{\"Level\":\"Information\",\"Opcode\":\"Info\",\"Task\":\"Logon\",\"Channel\":\"Security\",\"Provider\":\"Microsoft Windows security auditing.\",\"Keywords\":\"Audit Failure\",\"Message\":\"An account failed to log on.");
         first.PayloadAsJson().Should().StartWith("{\"EventData\":{\"Data\":[{\"@Name\":\"SubjectUserSid\",\"#text\":\"S-1-0-0\"}");
         records.Should().OnlyContain(t => t.RenderingInfo != null);
+    }
+
+    [Test]
+    public void EventLog6009KeepsEmptyInsertionString()
+    {
+        var log = new EventLog(new MemoryStream(TestFiles.RustSample("system.evtx")));
+        var record = log.GetEventRecords().Single(t => t.EventRecordId == "1");
+
+        record.EventId.Should().Be(6009);
+        // The third insertion string in the log is empty. The fourth must keep its position.
+        const string expected = "10.00., 15063, , Multiprocessor Free, 0";
+        record.ConvertPayloadToXml().Should().Contain($"<Data>{expected}</Data>");
+        record.PayloadAsJson().Should().Contain($"\"Data\":\"{expected}\"");
+    }
+
+    [Test]
+    public void EventLog6013MapsUptimeAndTimeZone()
+    {
+        EventLog.LoadMaps(TestFiles.MapsDir);
+        var log = new EventLog(new MemoryStream(TestFiles.RustSample("system.evtx")));
+        var record = log.GetEventRecords().First(t => t.EventId == 6013 && t.Provider == "EventLog");
+
+        using (new AssertionScope())
+        {
+            record.PayloadData1.Should().Be("The system uptime is 14 seconds");
+            record.PayloadData2.Should().Be("TimeZone: 60, 480 Pacific Standard Time");
+        }
     }
 
     [Test]

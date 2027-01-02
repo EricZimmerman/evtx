@@ -134,6 +134,7 @@ public class BinXmlTests
             ("Hex32", V.Of(0x14, BitConverter.GetBytes(0x1F)), "0x1F"),
             ("Hex64", V.Hex64(0x7FFF0000), "0x7FFF0000"),
             ("Strings", V.Of(0x81, Encoding.Unicode.GetBytes("a\0b\0")), "a, b"),
+            ("AnsiStringsWithEmptyItems", V.Of(0x82, Encoding.ASCII.GetBytes("\0a\0\0")), ", a, "),
             ("Real64s", V.Of(0x8C, BitConverter.GetBytes(1.5).Concat(BitConverter.GetBytes(-2.25)).ToArray()), "1.5,-2.25"),
             ("Sids", V.Of(0x93, sid.Concat(sid).ToArray()), "S-1-5-32-544,S-1-5-32-544"),
             ("Hex64s", V.Of(0x95, BitConverter.GetBytes(1L).Concat(BitConverter.GetBytes(255L)).ToArray()), "0x1,0xFF"),

@@ -109,19 +109,9 @@ internal static class ValueFormatter
         switch ((ValueType)((byte)v.Type & 0x7F))
         {
             case ValueType.StringType:
-                foreach (var item in Encoding.Unicode.GetString(b, o, v.Size & ~1).Split(new[] { '\0' }, StringSplitOptions.RemoveEmptyEntries))
-                {
-                    items.Add(item);
-                }
-
-                return string.Join(", ", items);
+                return FormatStringArray(Encoding.Unicode.GetString(b, o, v.Size & ~1));
             case ValueType.AnsiStringType:
-                foreach (var item in Ansi.GetString(b, o, v.Size).Split(new[] { '\0' }, StringSplitOptions.RemoveEmptyEntries))
-                {
-                    items.Add(item);
-                }
-
-                return string.Join(", ", items);
+                return FormatStringArray(Ansi.GetString(b, o, v.Size));
             case ValueType.Int8Type:
                 for (var i = o; i < end; i++)
                 {
@@ -257,6 +247,17 @@ internal static class ValueFormatter
         }
 
         return string.Join(",", items);
+    }
+
+    private static string FormatStringArray(string text)
+    {
+        // Each item is NUL-terminated, including empty items (MS-EVEN6 2.2.12).
+        if (text.Length > 0 && text[text.Length - 1] == '\0')
+        {
+            text = text.Substring(0, text.Length - 1);
+        }
+
+        return text.Replace("\0", ", ");
     }
 
     /// <summary>A FILETIME as UTC, or its raw value when it is not a valid time</summary>

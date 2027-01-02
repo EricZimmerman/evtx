@@ -11,7 +11,7 @@ Maps:
       -
         Name: Seconds
         Value: "/Event/EventData/Data"
-        Refine: "^[0-9]*"
+        Refine: "(?<=^(?:, )*)[0-9]+"
   -
     Property: PayloadData2
     PropertyValue: "TimeZone: %TZ%"
@@ -19,7 +19,7 @@ Maps:
       -
         Name: TZ
         Value: "/Event/EventData/Data"
-        Refine: "(?<=, ).*"
+        Refine: "(?<=^(?:, )*[0-9]+, ).*"
 
 # Documentation:
 # https://kb.eventtracker.com/evtpass/evtpages/EventId_6013_EventLog_47693.asp
