@@ -36,7 +36,7 @@ dotnet pack -c Release                                           # only the libr
   - ValueText tokens are a type byte followed by the value (strings are length-prefixed).
   - MS-EVEN6 says an element whose dependency value is NULL is not rendered, but they are (as old EvtxECmd and the Rust parser do). Leaving them out dropped `<Binary></Binary>` and empty `<Data>` from many records.
   - CharRef, EntityRef, CDATA and PI tokens are supported.
-- **Values** (`ValueFormatter`) keep the old EvtxECmd text formats: hex for HexInt, `0x..` for size_t, and SIDs read by their subauthority count. A FILETIME or SYSTEMTIME that is not valid is shown as hex. Runs of control characters become ", ". Real64 arrays are supported. A Boolean is True when any of its 4 bytes is nonzero, as in Windows and the Rust parser (GroupPolicy 5126 stores `00-00-01-00`; issue #281).
+- **Values** (`ValueFormatter`) keep the old EvtxECmd text formats: hex for HexInt, `0x..` for size_t, and SIDs read by their subauthority count. A FILETIME or SYSTEMTIME that is not valid is shown as hex. Runs of control characters become ", ". Real64 arrays are supported. String arrays keep their empty items (PR #286; joined with ", ", so `a, , b`), as Rust splits them: a map that picks items by position must allow for them, and the 6013 map skips the leading ones. A Boolean is True when any of its 4 bytes is nonzero, as in Windows and the Rust parser (GroupPolicy 5126 stores `00-00-01-00`; issue #281).
 
 ## Output
 
